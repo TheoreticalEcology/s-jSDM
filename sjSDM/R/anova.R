@@ -654,10 +654,6 @@ get_conditional_lls = function(m, null_m, mc_batch = NULL, proposal = "prior", .
             "falling back to prior sampling")
     proposal = "prior"
   }
-  MC_samples = if (proposal == "prior")
-    torch::torch_randn(c(as.integer(samples), nrow(predictions), ncol(sigma)),
-                       dtype = m$model$dtype, device = m$model$device)
-
   n = nrow(predictions)
   S = ncol(m$data$Y)
 
@@ -685,7 +681,9 @@ get_conditional_lls = function(m, null_m, mc_batch = NULL, proposal = "prior", .
       noise_k = dr$z
       lw = dr$lw
     } else {
-      noise_k = MC_samples[, k, , drop = FALSE]
+      # drawn per batch like the Laplace path; one tensor for all sites cost samples x n x df (#189)
+      noise_k = torch::torch_randn(c(as.integer(samples), length(k), ncol(sigma)),
+                                   dtype = m$model$dtype, device = m$model$device)
       lw = NULL
     }
     lp = mvp_species_logprob(mu_k, Y_k, sigma,

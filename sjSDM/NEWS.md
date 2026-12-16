@@ -1,3 +1,11 @@
+# sjSDM 1.1.1
+
+## Bug fixes
+
+* `anova(proposal = "prior")` draws the latent factors per batch of `mc_batch` sites instead of for
+  all sites at once, which needed `samples x sites x df` floats in one tensor (#189). The results
+  of a prior-proposal anova therefore change, and now depend on `mc_batch`.
+
 # sjSDM 1.1.0
 
 ## Major changes
